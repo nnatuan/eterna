@@ -1,0 +1,268 @@
+YÊU CẦU TRIỂN KHAI DÀNH CHO BỘ PHẬN IT
+
+Mã tài liệu: QI-IT-01
+Phiên bản: 1.0 – 04/12/2026
+Thời gian thử nghiệm ban đầu: 14 ngày
+Đơn vị triển khai: Qcare Health
+
+1. Mục tiêu dự án
+
+Qcare triển khai nền tảng trí tuệ nhân tạo y khoa dựa trên MedGemma của Google, kết hợp với dữ liệu sức khỏe, hệ thống phác đồ chuyên môn và phần mềm quản lý hiện hữu của Qcare.
+
+Nền tảng được phát triển để phục vụ bốn đơn vị:
+
+* Qcare Health.
+* Cardiff Centre for Diabetes & Metabolic Health.
+* ETERNA Longevity Clinic.
+* GỌN KHỎE by Qcare.
+
+Xây dựng một hệ thống AI dùng chung, không phát triển bốn hệ thống độc lập.
+
+Nguyên tắc triển khai:
+
+* Tận dụng hạ tầng và phần mềm hiện hữu.
+* Ưu tiên mã nguồn mở và mô hình có thể triển khai trên hạ tầng riêng.
+* Thiết kế theo module, có khả năng mở rộng.
+* Qcare kiểm soát dữ liệu, phác đồ và kết quả đầu ra.
+* AI hỗ trợ bác sĩ, không thay thế bác sĩ.
+* Chưa đầu tư máy chủ GPU hoặc xây dựng ứng dụng mobile riêng trong giai đoạn đầu.
+
+2. Tài liệu công nghệ cần nghiên cứu
+
+Nhóm IT nghiên cứu bộ công nghệ Google Health AI Developer Foundations, trọng tâm là MedGemma.
+
+* MedGemma: https://developers.google.com/health-ai-developer-foundations/medgemma
+* Hướng dẫn triển khai: https://developers.google.com/health-ai-developer-foundations/medgemma/get-started
+* Model Card: https://developers.google.com/health-ai-developer-foundations/medgemma/model-card
+* Hugging Face: https://huggingface.co/google
+* HL7 FHIR: https://hl7.org/fhir/R4/
+
+IT cần xác nhận phiên bản mô hình hiện hành, điều khoản sử dụng thương mại, yêu cầu phần cứng, khả năng xử lý tiếng Việt và chi phí vận hành thực tế.
+
+3. Kiến trúc hệ thống đề xuất
+
+Thành phần Công nghệ ứng viên
+Medical AI Model MedGemma 2 E4B
+General-purpose LLM Gemini hoặc GPT, nếu cần
+Backend Python, FastAPI
+Database PostgreSQL
+Vector Database pgvector
+Knowledge Base RAG
+Data Standard HL7 FHIR R4
+OCR Công cụ trích xuất dữ liệu PDF và hình ảnh
+Authentication RBAC, MFA
+Deployment Docker, Private Cloud
+Monitoring Audit Log, Model Versioning
+Frontend Web-based Doctor Portal
+
+Các công nghệ trên là cấu hình tham chiếu. IT được phép đề xuất phương án thay thế nếu phù hợp hơn với hạ tầng Qcare.
+
+Luồng xử lý:
+
+Dữ liệu bệnh nhân → Chuẩn hóa dữ liệu → Qcare AI Gateway → MedGemma + Knowledge Base + Clinical Rules Engine → Bác sĩ kiểm duyệt → Báo cáo bệnh nhân.
+
+Thiết kế API Gateway để có thể thay đổi hoặc bổ sung mô hình AI mà không phải viết lại toàn bộ hệ thống.
+4. Module 01 – Qcare Doctor Copilot
+
+Mức ưu tiên: P0 – Triển khai đầu tiên.
+
+4.1. Dữ liệu đầu vào
+
+* Kết quả xét nghiệm PDF, Excel, hình ảnh.
+* Kết quả xét nghiệm nhiều thời điểm.
+* Hồ sơ bệnh án.
+* Tiền sử bệnh lý.
+* Danh sách thuốc đang sử dụng.
+* Chỉ số sinh hiệu.
+* Kết quả phân tích thành phần cơ thể BIA.
+
+4.2. Các chức năng cần phát triển
+
+Mã Chức năng
+DC-01 Tải lên và đọc kết quả xét nghiệm
+DC-02 Trích xuất chỉ số thành dữ liệu có cấu trúc
+DC-03 So sánh kết quả giữa các lần xét nghiệm
+DC-04 Phát hiện chỉ số bất thường theo khoảng tham chiếu
+DC-05 Hiển thị biểu đồ diễn biến
+DC-06 Tổng hợp hồ sơ bệnh nhân
+DC-07 Tham chiếu phác đồ Qcare
+DC-08 Tạo nhận xét lâm sàng dự thảo
+DC-09 Tạo bản tóm tắt dễ hiểu gửi bệnh nhân
+DC-10 Bác sĩ chỉnh sửa, phê duyệt và xuất báo cáo
+
+4.3. Giao diện Doctor Portal
+
+Màn hình 1: Danh sách bệnh nhân.
+
+Màn hình 2: Hồ sơ sức khỏe theo thời gian.
+
+Màn hình 3: Tải lên kết quả xét nghiệm.
+
+Màn hình 4: Bảng so sánh chỉ số và biểu đồ.
+
+Màn hình 5: Nhận xét AI và nguồn tham chiếu.
+
+Màn hình 6: Bác sĩ chỉnh sửa và phê duyệt.
+
+Màn hình 7: Xuất báo cáo PDF hoặc nội dung gửi bệnh nhân.
+
+5. Module 02 – Qcare Clinical Knowledge Base
+
+Xây dựng kho tri thức y khoa nội bộ của Qcare.
+
+Nguồn tài liệu
+
+* Phác đồ Cardiff.
+* Clinical Pathways của ETERNA.
+* Phác đồ CHECK – LOSE – REMIT – KEEP của GỌN KHỎE.
+* Quy trình chuyên môn Qcare.
+* Hướng dẫn điều trị và tài liệu khoa học đã được bộ phận chuyên môn phê duyệt.
+
+Yêu cầu kỹ thuật
+
+* Hỗ trợ PDF, Word và tài liệu có cấu trúc.
+* Quản lý phiên bản tài liệu.
+* Gắn mã protocol và ngày hiệu lực.
+* Phân loại tài liệu theo chuyên khoa.
+* Truy xuất bằng RAG.
+* Hiển thị tài liệu và đoạn nội dung được AI tham chiếu.
+* Cho phép cập nhật hoặc vô hiệu hóa phác đồ cũ.
+* Phân biệt tài liệu đã phê duyệt và tài liệu nghiên cứu.
+* Không tạo nguồn tham chiếu giả khi không tìm thấy tài liệu phù hợp.
+
+Chỉ sử dụng phiên bản phác đồ còn hiệu lực khi tạo nhận xét lâm sàng.
+
+6. Module 03 – GK Intelligence
+
+Tích hợp trực tiếp vào GK Platform Pilot 1.0.
+
+Không xây dựng lại website GỌN KHỎE hoặc tạo cơ sở dữ liệu khách hàng độc lập nếu hệ thống hiện hữu đáp ứng được yêu cầu.
+
+Các chức năng
+
+Mã Chức năng
+GK-01 Tiếp nhận kết quả CHECK 5 phút
+GK-02 Tiếp nhận dữ liệu Check Plus
+GK-03 Tổng hợp tiền sử sức khỏe
+GK-04 Tiếp nhận kết quả BIA
+GK-05 Hỗ trợ phân tầng nguy cơ xanh – vàng – đỏ
+GK-06 Chuyển thông tin đến bác sĩ
+GK-07 Theo dõi cân nặng và thành phần cơ thể
+GK-08 Nhắc lịch, dinh dưỡng và vận động
+GK-09 Ghi nhận triệu chứng và tác dụng phụ
+GK-10 Chuyển cảnh báo đến nhân viên y tế
+
+Phân tầng nguy cơ phải dựa trên Clinical Rules Engine được bác sĩ phê duyệt, không phụ thuộc hoàn toàn vào kết quả suy luận của LLM.
+
+Giữ nguyên chức năng GỬI BÁC SĨ trong quy trình Check Plus.
+
+Không cho phép AI tự động phê duyệt thuốc hoặc chỉ định điều trị.
+
+7. Chuẩn hóa dữ liệu
+
+Thiết kế cấu trúc dữ liệu tương thích với HL7 FHIR, ưu tiên các nhóm sau:
+
+FHIR Resource Dữ liệu
+Patient Hồ sơ bệnh nhân
+Observation Xét nghiệm, sinh hiệu, BIA
+Condition Bệnh lý
+MedicationStatement Thuốc đang sử dụng
+DiagnosticReport Báo cáo chẩn đoán
+Encounter Lần khám
+QuestionnaireResponse CHECK và Check Plus
+CarePlan Kế hoạch chăm sóc
+DocumentReference Hồ sơ đính kèm
+Provenance Nguồn gốc và lịch sử dữ liệu
+AuditEvent Nhật ký truy cập
+
+Mỗi kết quả xét nghiệm cần lưu tối thiểu:
+
+* Mã bệnh nhân.
+* Mã chỉ số xét nghiệm.
+* Giá trị và đơn vị đo.
+* Khoảng tham chiếu.
+* Ngày thực hiện.
+* Nguồn dữ liệu.
+* File gốc.
+* Trạng thái xác minh.
+
+Không tự động chuyển đổi đơn vị hoặc điền dữ liệu còn thiếu khi chưa có quy tắc xác thực.
+
+8. API cần phát triển
+
+Method Endpoint đề xuất Chức năng
+POST /api/v1/documents Tiếp nhận tài liệu
+POST /api/v1/extractions Trích xuất dữ liệu
+GET /api/v1/patients/{id}/timeline Lịch sử sức khỏe
+POST /api/v1/labs/compare So sánh xét nghiệm
+POST /api/v1/clinical/summary Tổng hợp bệnh án
+POST /api/v1/knowledge/search Truy xuất phác đồ
+POST /api/v1/gk/assessment Đánh giá Check Plus
+POST /api/v1/reports/generate Tạo báo cáo dự thảo
+POST /api/v1/reports/approve Bác sĩ phê duyệt
+GET /api/v1/audit Truy xuất nhật ký theo quyền
+
+Tài liệu hóa API bằng OpenAPI/Swagger. Kiểm tra quyền truy cập ở cấp bệnh nhân, cơ sở và vai trò người dùng.
+
+9. Bảo mật và an toàn
+
+* Khử định danh dữ liệu dùng để thử nghiệm.
+* Mã hóa dữ liệu khi lưu trữ và truyền tải.
+* Phân quyền theo vai trò và nguyên tắc quyền tối thiểu.
+* Xác thực đa yếu tố đối với tài khoản quản trị.
+* Nhật ký truy cập và chỉnh sửa dữ liệu.
+* Quản lý phiên bản mô hình, prompt và phác đồ.
+* Không gửi dữ liệu bệnh nhân đến dịch vụ AI bên ngoài khi chưa được phê duyệt.
+* Không sử dụng dữ liệu bệnh nhân để huấn luyện mô hình khi chưa đáp ứng điều kiện pháp lý và quản trị dữ liệu.
+* Kiểm thử prompt injection và nguy cơ rò rỉ thông tin giữa các bệnh nhân.
+* Có cơ chế sao lưu, phục hồi và vô hiệu hóa AI khi xảy ra sự cố.
+
+Mọi báo cáo AI phải có trạng thái dự thảo hoặc đã được bác sĩ phê duyệt.
+
+10. Kế hoạch thực hiện 14 ngày
+
+Ngày Nhiệm vụ Sản phẩm bàn giao
+1–2 Khảo sát hạ tầng, phần mềm bệnh án, CRM và API Báo cáo hiện trạng IT
+3–4 Cài đặt MedGemma trong sandbox Mô hình AI chạy thử
+5–6 Chuẩn hóa dữ liệu mẫu, phối hợp bác sĩ 30–50 hồ sơ khử định danh
+7–8 Phát triển chức năng đọc và so sánh xét nghiệm Doctor Copilot MVP
+9–10 Xây dựng RAG và kho phác đồ Knowledge Base MVP
+11–12 Kiểm thử chức năng, tiếng Việt và bảo mật Báo cáo kiểm thử
+13 Mô phỏng kết nối Check Plus GK Intelligence Demo
+14 Trình diễn hệ thống Báo cáo nghiệm thu POC
+
+11. Tiêu chí nghiệm thu
+
+KPI Mục tiêu đề xuất
+Hồ sơ thử nghiệm ban đầu 30–50
+Độ chính xác trích xuất trường dữ liệu xét nghiệm ≥98%
+Phát hiện cảnh báo nghiêm trọng trong bộ kiểm thử 100%
+Giảm thời gian chuẩn bị báo cáo ≥50%
+Báo cáo lâm sàng có bác sĩ phê duyệt trước khi gửi 100%
+Truy xuất được nguồn dữ liệu và phác đồ 100%
+Rò rỉ dữ liệu giữa các hồ sơ trong kiểm thử 0
+
+Độ chính xác được đánh giá bằng đối chiếu với dữ liệu gốc và kết quả kiểm duyệt của bác sĩ.
+
+Hoàn thành POC không đồng nghĩa với đủ điều kiện triển khai lâm sàng. Cần kiểm định mở rộng trên bộ dữ liệu độc lập trước khi đưa vào sử dụng thực tế.
+
+12. Yêu cầu báo cáo đầu tiên của IT
+
+Trong hai ngày làm việc kể từ khi dự án được giao, nhóm IT cần trình:
+
+* Sơ đồ hạ tầng IT hiện tại.
+* Danh sách phần mềm và API đang sử dụng.
+* Khả năng tích hợp dữ liệu bệnh án, xét nghiệm, CRM và Check Plus.
+* Phương án cài đặt MedGemma.
+* So sánh chi phí cloud và triển khai nội bộ.
+* Danh sách nhân sự thực hiện.
+* Dự toán ngân sách.
+* Tiến độ thực hiện.
+* Các khó khăn và vấn đề cần ban giám đốc quyết định.
+
+Ưu tiên số 1: Hoàn thành sản phẩm Qcare Doctor Copilot có khả năng đọc, so sánh kết quả xét nghiệm, tham chiếu phác đồ Qcare và tạo báo cáo dự thảo để bác sĩ phê duyệt.
+
+Không mở rộng phạm vi trước khi hoàn thành và đánh giá sản phẩm đầu tiên.
+
+QCARE HEALTH
+Qcare Intelligence – AI-Powered Precision Healthcare
